@@ -3,11 +3,12 @@
   "meta": {
     "who_last_don": 630,
     "_note": "who_last_don = dernier numéro de bulletin OMS (DON) sondé par le moteur. Le moteur repart de ce numéro à chaque exécution et avance automatiquement — ne pas modifier à la main sauf besoin de resonder depuis un autre point.",
-    "fix_congo_20261129": true
+    "fix_congo_20261129": true,
+    "fix_imported_20261129": true
   },
   "kpi": {
-    "foyersActifs": 2,
-    "foyersLabel": "RDC · Royaume-Uni",
+    "foyersActifs": 1,
+    "foyersLabel": "RDC",
     "deces": 6632,
     "pathogenesEnAlerte": 7,
     "pathogenesTotal": 12,
@@ -83,7 +84,7 @@
       "Nigeria": 1,
       "La Réunion": 1,
       "Mayotte": 1,
-      "United Kingdom": 4
+      "United Kingdom": 1
     },
     "mpox": {
       "Dem. Rep. Congo": 3,
@@ -591,10 +592,7 @@
       "cas": "1",
       "dec": null,
       "date": "20/11/2026",
-      "source": "OMS DON630 (auto) (Nigeria — cas secondaires autour d’un cas importé (transmission locale))",
-      "prevCas": "1",
-      "prevDec": null,
-      "prevDate": "20/10/2026"
+      "source": "OMS DON630 (auto) (Nigeria — cas importé)"
     },
     "mers|Saudi Arabia": {
       "cas": "8",
@@ -606,7 +604,7 @@
       "cas": "1",
       "dec": null,
       "date": "06/11/2026",
-      "source": "OMS DON625 (auto) (United Kingdom — cas confirmés)"
+      "source": "OMS DON625 (auto) (United Kingdom — cas importé, évacuation sanitaire depuis la RDC)"
     },
     "cchf|Afghanistan": {
       "cas": "220",
@@ -663,11 +661,11 @@
         },
         {
           "zone": "Royaume-Uni",
-          "l": 4,
+          "l": 1,
           "cas": 1,
           "dec": null,
           "basis": "Règle REB RUN",
-          "basisWhy": "nouveaux décès il y a 23 j"
+          "basisWhy": "cas importés uniquement"
         }
       ]
     },
@@ -933,7 +931,7 @@
       "id": "ebola_bdb",
       "name": "Ebola Bundibugyo",
       "lvl": 4,
-      "regions": "RDC, Kenya, Nigéria, Royaume-Uni · Ouganda (épidémie terminée) · cas importés : France, Allemagne",
+      "regions": "RDC, Kenya · Ouganda (épidémie terminée) · cas importés : France, Allemagne, Nigéria, Royaume-Uni",
       "countries": 7,
       "cas": "12 052",
       "dec": "5 908",
@@ -1246,6 +1244,111 @@
     }
   ],
   "updates": [
+    {
+      "date": "29/11 · 19:03",
+      "auto": true,
+      "status": "updated",
+      "src": "Niveaux automatiques",
+      "what": "ebola_bdb · United Kingdom : Urgence → Surveillance — Règle REB RUN (cas importés uniquement)."
+    },
+    {
+      "date": "29/11 · 19:03",
+      "auto": true,
+      "status": "updated",
+      "src": "Correction",
+      "what": "Ebola : Royaume-Uni et Nigéria requalifié(s) en cas importé(s) (évacuation sanitaire / importation) — niveau ramené à Surveillance, retiré(s) des foyers actifs."
+    },
+    {
+      "date": "29/11 · 19:03",
+      "auto": true,
+      "status": "disabled",
+      "what": "CDC désactivé — le fichier CSV refuse les requêtes automatiques (HTTP 403) ; chiffres Ebola couverts par l'ECDC et l'OMS. Page conservée en consultation manuelle.",
+      "src": "CDC"
+    },
+    {
+      "date": "29/11 · 19:03",
+      "auto": true,
+      "status": "checked",
+      "what": "Aucun bulletin OMS récent sur Ebola Bundibugyo (API et pages DON sondées après le DON630).",
+      "src": "OMS"
+    },
+    {
+      "date": "29/11 · 19:03",
+      "auto": true,
+      "status": "checked",
+      "what": "ECDC vérifié pour Ebola Bundibugyo — RDC déjà à jour.",
+      "src": "ECDC"
+    },
+    {
+      "date": "29/11 · 19:03",
+      "auto": true,
+      "status": "disabled",
+      "what": "Africa CDC désactivé — leur page de référence fixe n'est plus mise à jour (reste bloquée sur le rapport du 18/05) ; les rapports récents changent d'URL à chaque parution.",
+      "src": "Africa CDC"
+    },
+    {
+      "date": "29/11 · 19:03",
+      "auto": true,
+      "status": "disabled",
+      "what": "ESCMID Epi Alert désactivé — phrasé trop variable d'une semaine à l'autre pour une extraction fiable ; bulletin conservé en consultation manuelle.",
+      "src": "ESCMID"
+    },
+    {
+      "date": "29/11 · 19:03",
+      "auto": true,
+      "status": "checked",
+      "what": "Bulletin SpF Océan Indien (27/11/2026) vérifié — aucun chiffre nouveau cette semaine (rubriques qualitatives ou valeurs inchangées).",
+      "src": "SpF Océan Indien (bulletin)"
+    },
+    {
+      "date": "29/11 · 19:03",
+      "auto": true,
+      "status": "checked",
+      "what": "ARS La Réunion : 29 cas de mpox lus sur la page, mais aucune date de mise à jour lisible — chiffre non publié (vérification manuelle).",
+      "src": "ARS La Réunion (mpox)"
+    },
+    {
+      "date": "29/11 · 19:03",
+      "auto": true,
+      "status": "checked",
+      "what": "COREB vérifiée — dernière veille toujours celle du 10/11/2026.",
+      "src": "COREB (veille REB)"
+    },
+    {
+      "date": "29/11 · 19:03",
+      "auto": true,
+      "status": "checked",
+      "what": "Aucune nouvelle évaluation de risque OMS dans les 40 derniers DON.",
+      "src": "OMS (risque)"
+    },
+    {
+      "date": "29/11 · 19:03",
+      "auto": true,
+      "status": "checked",
+      "what": "Odissé/SpF interrogé — cas arboviroses Réunion inchangés depuis le dernier relevé.",
+      "src": "Odissé (SpF)"
+    },
+    {
+      "date": "29/11 · 19:03",
+      "auto": true,
+      "status": "updated",
+      "what": "30 alerte(s) épidémie active(s) recensée(s) dans la zone (ReliefWeb).",
+      "src": "ReliefWeb"
+    },
+    {
+      "date": "29/11 · 19:03",
+      "auto": true,
+      "status": "checked",
+      "what": "Aucun bulletin OMS sur la peste dans les 40 derniers DON ni parmi les DON sondés.",
+      "src": "OMS (peste)"
+    },
+    {
+      "date": "29/11 · 19:03",
+      "auto": true,
+      "status": "checked",
+      "what": "UKHSA lu (semaines 47, 46, 45) — Madagascar S47 : 44 confirmés — déjà publié ou plus ancien.",
+      "src": "UKHSA"
+    },
     {
       "date": "29/11 · 18:49",
       "auto": true,
@@ -1560,121 +1663,16 @@
       "status": "checked",
       "what": "Aucune nouvelle évaluation de risque OMS dans les 40 derniers DON.",
       "src": "OMS (risque)"
-    },
-    {
-      "date": "27/11 · 10:19",
-      "auto": true,
-      "status": "checked",
-      "what": "Odissé/SpF interrogé — cas arboviroses Réunion inchangés depuis le dernier relevé.",
-      "src": "Odissé (SpF)"
-    },
-    {
-      "date": "27/11 · 10:19",
-      "auto": true,
-      "status": "updated",
-      "what": "30 alerte(s) épidémie active(s) recensée(s) dans la zone (ReliefWeb).",
-      "src": "ReliefWeb"
-    },
-    {
-      "date": "26/11 · 10:13",
-      "auto": true,
-      "status": "stale",
-      "what": "⚠ Échec depuis 30 relevés consécutifs — Échec d'extraction sur ECDC (Ebola Bundibugyo) — motif non trouvé.",
-      "src": "ECDC"
-    },
-    {
-      "date": "26/11 · 10:13",
-      "auto": true,
-      "status": "disabled",
-      "what": "CDC désactivé — le fichier CSV refuse les requêtes automatiques (HTTP 403) ; chiffres Ebola couverts par l'ECDC et l'OMS. Page conservée en consultation manuelle.",
-      "src": "CDC"
-    },
-    {
-      "date": "26/11 · 10:13",
-      "auto": true,
-      "status": "checked",
-      "what": "Aucun bulletin OMS récent sur Ebola Bundibugyo (API et pages DON sondées après le DON630).",
-      "src": "OMS"
-    },
-    {
-      "date": "26/11 · 10:13",
-      "auto": true,
-      "status": "disabled",
-      "what": "Africa CDC désactivé — leur page de référence fixe n'est plus mise à jour (reste bloquée sur le rapport du 18/05) ; les rapports récents changent d'URL à chaque parution.",
-      "src": "Africa CDC"
-    },
-    {
-      "date": "26/11 · 10:13",
-      "auto": true,
-      "status": "disabled",
-      "what": "ESCMID Epi Alert désactivé — phrasé trop variable d'une semaine à l'autre pour une extraction fiable ; bulletin conservé en consultation manuelle.",
-      "src": "ESCMID"
-    },
-    {
-      "date": "26/11 · 10:13",
-      "auto": true,
-      "status": "checked",
-      "what": "Bulletin SpF Océan Indien (20/11/2026) vérifié — aucun chiffre nouveau cette semaine (rubriques qualitatives ou valeurs inchangées).",
-      "src": "SpF Océan Indien (bulletin)"
-    },
-    {
-      "date": "26/11 · 10:13",
-      "auto": true,
-      "status": "checked",
-      "what": "ARS La Réunion : 29 cas de mpox lus sur la page, mais aucune date de mise à jour lisible — chiffre non publié (vérification manuelle).",
-      "src": "ARS La Réunion (mpox)"
-    },
-    {
-      "date": "26/11 · 10:13",
-      "auto": true,
-      "status": "checked",
-      "what": "COREB vérifiée — dernière veille toujours celle du 10/11/2026.",
-      "src": "COREB (veille REB)"
-    },
-    {
-      "date": "26/11 · 10:13",
-      "auto": true,
-      "status": "checked",
-      "what": "Aucune nouvelle évaluation de risque OMS dans les 40 derniers DON.",
-      "src": "OMS (risque)"
-    },
-    {
-      "date": "26/11 · 10:13",
-      "auto": true,
-      "status": "checked",
-      "what": "Odissé/SpF interrogé — cas arboviroses Réunion inchangés depuis le dernier relevé.",
-      "src": "Odissé (SpF)"
-    },
-    {
-      "date": "26/11 · 10:13",
-      "auto": true,
-      "status": "updated",
-      "what": "30 alerte(s) épidémie active(s) recensée(s) dans la zone (ReliefWeb).",
-      "src": "ReliefWeb"
-    },
-    {
-      "date": "25/11 · 10:42",
-      "auto": true,
-      "status": "stale",
-      "what": "⚠ Échec depuis 29 relevés consécutifs — Échec d'extraction sur ECDC (Ebola Bundibugyo) — motif non trouvé.",
-      "src": "ECDC"
-    },
-    {
-      "date": "25/11 · 10:42",
-      "auto": true,
-      "status": "disabled",
-      "what": "CDC désactivé — le fichier CSV refuse les requêtes automatiques (HTTP 403) ; chiffres Ebola couverts par l'ECDC et l'OMS. Page conservée en consultation manuelle.",
-      "src": "CDC"
     }
   ],
   "reunionBulletin": {
     "date": "27/11/2026",
     "url": "https://www.santepubliquefrance.fr/regions-et-territoires/ocean-indien/bulletin-regional/surveillance-sanitaire-a-la-reunion-bulletin-du-27-novembre-2026",
-    "fetchedAt": "29/11 · 18:49",
+    "fetchedAt": "29/11 · 19:03",
     "extractOk": true
   },
   "reliefweb": {
-    "fetchedAt": "29/11 · 18:49",
+    "fetchedAt": "29/11 · 19:03",
     "alerts": [
       {
         "id": "52680",
@@ -1923,7 +1921,7 @@
       "h5n1"
     ],
     "pdfOk": true,
-    "fetchedAt": "29/11 · 18:49",
+    "fetchedAt": "29/11 · 19:03",
     "signals": [
       {
         "title": "Ebola - Afrique",
@@ -2577,7 +2575,7 @@
     },
     "ebola_bdb|United Kingdom": {
       "basis": "Règle REB RUN",
-      "why": "nouveaux décès il y a 23 j"
+      "why": "cas importés uniquement"
     },
     "cchf|Afghanistan": {
       "basis": "Règle REB RUN",
