@@ -437,8 +437,10 @@ function extractCountryFigures(text, pubDate) {
     const scope = hits.length ? hits.map(h => h[1]) : (lastEn ? [lastEn] : []);
     for (const en of scope) {
       ctx[en] = ctx[en] || { imported: false, local: false };
-      if (/import|travel history|travell?ed (?:from|to)|returned from/i.test(s)) ctx[en].imported = true;
-      if (/secondary|contacts? of the (?:first|index)|linked to the (?:first|index) case|additional cases|local transmission|community transmission/i.test(s) && !/no evidence of (?:wider )?community/i.test(s)) ctx[en].local = true;
+      // Évacuation sanitaire (« medically evacuated », « medevac ») = cas importé, pas un foyer (29/11/2026 :
+      // le soignant britannique évacué de RDC apparaissait en « Urgence » au Royaume-Uni).
+      if (/import|travel history|travell?ed (?:from|to)|returned from|evacuat|medevac|repatriat/i.test(s)) ctx[en].imported = true;
+      if (/secondary|contacts? of the (?:first|index)|linked to the (?:first|index) case|additional cases|local transmission|community transmission/i.test(s) && !/no evidence of (?:wider )?community/i.test(s) && hits.length) ctx[en].local = true;
     }
     if (hits.length === 1) lastEn = hits[0][1];
     if (hits.length !== 1) continue;
@@ -1658,6 +1660,27 @@ function oneOffFixes(data) {
       logs.push({ date: stamp, auto: true, status: 'updated', src: 'Correction', what: 'Ebola : relevé « Congo (Brazzaville) » retiré — faux positif du motif pays (confusion avec la RDC) ; aucun cas signalé à Brazzaville par l’OMS ni l’ECDC.' });
     }
     data.meta.fix_congo_20261129 = true;
+  }
+  // 29/11/2026 — Royaume-Uni et Nigéria : cas importés (évacuation sanitaire d'un soignant depuis la
+  // RDC ; cas importé au Nigéria, évacué en Suisse), pas des foyers. Ils étaient lus « cas confirmés » /
+  // « transmission locale », d'où un niveau Urgence au Royaume-Uni et deux faux foyers actifs.
+  if (!data.meta.fix_imported_20261129) {
+    const fixes = [
+      ['ebola_bdb|United Kingdom', /United Kingdom — cas confirmés/, 'United Kingdom — cas importé, évacuation sanitaire depuis la RDC'],
+      ['ebola_bdb|Nigeria', /Nigeria — cas secondaires/, 'Nigeria — cas importé'],
+    ];
+    const done = [];
+    for (const [key, re, tag] of fixes) {
+      const rec = data.cases[key];
+      if (!rec || !re.test(rec.source || '')) continue;
+      const at = rec.source.indexOf(`(${tag.split(' — ')[0]} — `);
+      if (at < 0) continue;
+      rec.source = rec.source.slice(0, at) + `(${tag})`;
+      if (rec.prevCas != null) { delete rec.prevCas; delete rec.prevDec; delete rec.prevDate; }
+      done.push(ZONE_FR[key.split('|')[1]] || key.split('|')[1]);
+    }
+    if (done.length) logs.push({ date: stamp, auto: true, status: 'updated', src: 'Correction', what: `Ebola : ${done.join(' et ')} requalifié(s) en cas importé(s) (évacuation sanitaire / importation) — niveau ramené à Surveillance, retiré(s) des foyers actifs.` });
+    data.meta.fix_imported_20261129 = true;
   }
   // Source UKHSA (ajoutée le 29/11/2026) : entrée créée dans l'onglet Sources si absente.
   data.sources = data.sources || [];
