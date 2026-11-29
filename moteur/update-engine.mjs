@@ -29,6 +29,16 @@
 // Logique commune : extraire un motif numérique daté, comparer à la valeur déjà
 // publiée, et appliquer la règle retenue au cadrage : "le bilan le plus récent gagne".
 
+// Peste (ajout 29/11/2026) : pas de bulletin chiffré régulier du ministère malgache ni de
+// l'Institut Pasteur de Madagascar. Deux sources automatiques :
+//   – OMS : tout DON dont le titre parle de peste (API + pages DON sondées), cas CONFIRMÉS seulement ;
+//   – UKHSA « Outbreaks under monitoring » (hebdomadaire, un tableau par événement) : bilan
+//     cumulé « Between X and Y, N confirmed cases, including M deaths ». Source de second rang
+//     (l'UKHSA relaie souvent la presse) : signalé comme tel dans le libellé de la source.
+// Le niveau d'alerte de la peste reste MANUEL (sauf évaluation de risque OMS récente) : une
+// saison endémique produit chaque semaine des cas et des décès, la règle temporelle la
+// passerait en « Urgence » sans distinguer bubonique dispersée et grappe pulmonaire.
+
 import { readFile, writeFile } from 'node:fs/promises';
 import { inflateSync, inflateRawSync, gunzipSync } from 'node:zlib';
 import { fetchArboviroses } from './odisse.js';
@@ -268,6 +278,7 @@ async function probeWhoDon(data) {
   const start = (data.meta && +data.meta.who_last_don) || 600;
   const year = new Date().getFullYear();
   let lastFound = start, ebola = null, misses = 0;
+  const plagueDons = [];
   for (let n = start + 1; n <= start + WHO_DON_PROBE_AHEAD && misses < 4; n++) {
     let html = null;
     try { const r = await fetchWithTimeout(`https://www.who.int/emergencies/disease-outbreak-news/item/${year}-DON${n}`, TIMEOUT_MS); if (r.ok) html = await r.text(); } catch {}
@@ -275,8 +286,12 @@ async function probeWhoDon(data) {
     misses = 0; lastFound = n;
     const title = stripTags((html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) || [, ''])[1]) || stripTags((html.match(/<title>([\s\S]*?)<\/title>/i) || [, ''])[1]);
     if (/ebola/i.test(title)) ebola = { n, title, text: stripTags(html) };
+    if (/plague|\bpeste\b/i.test(title)) plagueDons.push({ id: `DON${n}`, title, text: stripTags(html), pub: null });
   }
   data.meta.who_last_don = lastFound;
+  // Bulletins peste repérés pendant le sondage : lus ensuite par checkWHOPlague (le numéro de
+  // DON avance ici, un sondage ultérieur ne les reverrait pas). Clé temporaire, retirée avant écriture.
+  data._whoPlagueDons = plagueDons;
   if (!ebola) return null;
   const t = ebola.text;
   const pdm = t.match(/(\d{1,2}\s+(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{4})/);
@@ -393,7 +408,7 @@ const EXTRACT_COUNTRIES = [
   [/\bKenya\b/, 'Kenya'], [/\bNigeria\b/, 'Nigeria'], [/\bUganda\b/, 'Uganda'], [/\bRwanda\b/, 'Rwanda'],
   [/\bBurundi\b/, 'Burundi'], [/\bTanzania\b/, 'Tanzania'], [/\bSouth Sudan\b/, 'S. Sudan'], [/\bZambia\b/, 'Zambia'],
   [/\bAngola\b/, 'Angola'], [/\bEthiopia\b/, 'Ethiopia'], [/\bCentral African Republic\b/, 'Central African Rep.'],
-  [/\bRepublic of (?:the )?Congo\b(?! \(DRC\))/, 'Congo'], [/\bGhana\b/, 'Ghana'], [/\bCameroon\b/, 'Cameroon'],
+  [/(?<!Democratic\s)\bRepublic of (?:the )?Congo\b(?!\s*\(\s*(?:DRC|The)\s*\))/, 'Congo'], [/\bGhana\b/, 'Ghana'], [/\bCameroon\b/, 'Cameroon'],
   [/\bGabon\b/, 'Gabon'], [/\bSouth Africa\b/, 'South Africa'], [/\bMozambique\b/, 'Mozambique'], [/\bMalawi\b/, 'Malawi'],
   [/\bFrance\b/, 'France'], [/\bGermany\b/, 'Germany'], [/\bBelgium\b/, 'Belgium'], [/\bItaly\b/, 'Italy'],
   [/\bSpain\b/, 'Spain'], [/\bUnited Kingdom\b/, 'United Kingdom'], [/\bUnited States\b/, 'United States of America'],
@@ -404,7 +419,7 @@ function extractCountryFigures(text, pubDate) {
   const toN = (s) => { const k = String(s).toLowerCase(); return EN_NUM[k] ?? (+k.replace(/[ ,]/g, '') || null); };
   const reCasDec = new RegExp(`${N}\\s+(?:laboratory[- ]confirmed\\s+|confirmed\\s+)?(?:BVD\\s+|Ebola\\s+)?cases?\\b[^.;]{0,70}?\\b(?:including|with|and)\\s+${N}\\s+(?:related\\s+)?deaths?`, 'i');
   const reCas = new RegExp(`(?:total of|reported)\\s+${N}\\s+(?:laboratory[- ]confirmed\\s+|confirmed\\s+)?(?:BVD\\s+|Ebola\\s+)?cases?\\b`, 'i');
-  const reFirst = /confirm(?:ed|s)\s+(?:its\s+|an?\s+|the\s+)?(?:first\s+)?(?:laboratory[- ]confirmed\s+)?(?:imported\s+)?(?:Ebola\s+)?case|\b(?:an?|one)\s+(?:imported\s+)?(?:confirmed\s+)?(?:Ebola\s+|BVD\s+)?case\s+(?:was|has been)\s+(?:reported|confirmed)|reported\s+(?:the\s+|its\s+)?first\s+(?:laboratory[- ]confirmed\s+)?(?:imported\s+)?case/i;
+  const reFirst = /confirm(?:ed|s)\s+(?:its\s+|an?\s+|the\s+)?(?:first\s+)?(?:laboratory[- ]confirmed\s+)?(?:imported\s+)?(?:Ebola\s+)?case\b|\b(?:an?|one)\s+(?:imported\s+)?(?:confirmed\s+)?(?:Ebola\s+|BVD\s+)?case\s+(?:was|has been)\s+(?:reported|confirmed)|reported\s+(?:the\s+|its\s+)?first\s+(?:laboratory[- ]confirmed\s+)?(?:imported\s+)?case\b/i;
   // Pays cités comme simple étape de voyage (« travelled from Uganda », « via Uganda ») : ignorés.
   const travelOnly = (s, re) => {
     const g = new RegExp(re.source, 'g'); let m, any = false;
@@ -412,7 +427,9 @@ function extractCountryFigures(text, pubDate) {
     return any;
   };
   const out = {};
-  const sentences = text.replace(/\s+/g, ' ').split(/(?<=[.;])\s+(?=[A-Z])/);
+  // « ( DRC ) » quand le sigle est balisé ; caractères invisibles retirés.
+  const norm = text.replace(/[\u200b-\u200d\u00ad\ufeff]/g, '').replace(/\(\s+/g, '(').replace(/\s+\)/g, ')');
+  const sentences = norm.replace(/\s+/g, ' ').split(/(?<=[.;])\s+(?=[A-Z])/);
   const ctx = {}; // contexte par pays : importé / transmission secondaire
   let lastEn = null; // une phrase sans pays se rapporte au dernier pays cité
   for (const s of sentences) {
@@ -475,8 +492,17 @@ async function checkECDC(data) {
     // on la préfère à la date "On …" qui n'est que celle de publication.
     // Motif assoupli : "the"/"(DRC)" optionnels, "reported"/"has reported", séparateurs
     // milliers en espace normal/insécable/virgule, et "up until" avec ou sans année.
-    const m = text.match(/(?:On|As of)\s+(\d{1,2}\s+[A-Za-z]+\s+\d{4}),?\s+(?:the\s+)?(?:Democratic Republic of the Congo(?:\s*\(DRC\))?|DRC)\s+(?:has\s+)?reported\s+a\s+total\s+of\s+([\d,.\s]{3,14})\s+confirmed\s+cases,?\s+including\s+([\d,.\s]{2,12})\s+(?:related\s+)?deaths(?:[^.]{0,40}?up\s+until\s+(\d{1,2}\s+[A-Za-z]+(?:\s+\d{4})?))?/i);
-    if (!m) return { source: 'ECDC', auto: true, status: 'failed', what: `Échec d'extraction sur ECDC (Ebola Bundibugyo) — motif non trouvé.` };
+    // Motif rendu plus tolérant (29/11/2026, 33 échecs d'affilée alors que la phrase était bien
+    // présente) : caractères invisibles retirés, espaces autour des parenthèses (« ( DRC ) » quand
+    // le sigle est balisé), jusqu'à 60 caractères entre le pays et « reported ».
+    const tx = text.replace(/[​-‍­﻿]/g, '').replace(/\(\s+/g, '(').replace(/\s+\)/g, ')');
+    const m = tx.match(/(?:On|As of)\s+(\d{1,2}\s+[A-Za-z]+\s+\d{4}),?\s+(?:the\s+)?(?:Democratic Republic of (?:the )?Congo(?:\s*\(DRC\))?|DRC)[^.]{0,60}?\breported\s+(?:a\s+total\s+of\s+)?(\d{1,3}(?:[ ,.]\d{3})+|\d+)\s+(?:laboratory[- ])?confirmed\s+cases,?\s+(?:including|with)\s+(\d{1,3}(?:[ ,.]\d{3})+|\d+)\s+(?:related\s+)?deaths(?:[^.]{0,40}?up\s+(?:until|to)\s+(\d{1,2}\s+[A-Za-z]+(?:\s+\d{4})?))?/i);
+    if (!m) {
+      // Diagnostic : extrait autour de la première mention « confirmed cases » pour corriger le motif sans deviner.
+      const k = tx.search(/confirmed\s+cases/i);
+      const snip = k >= 0 ? tx.slice(Math.max(0, k - 160), k + 90).replace(/"/g, "'") : 'aucune mention « confirmed cases » sur la page';
+      return { source: 'ECDC', auto: true, status: 'failed', what: `Échec d'extraction sur ECDC (Ebola Bundibugyo, RDC) — motif non trouvé.${others.length ? ` Autres pays lus : ${others.join(', ')}.` : ''} Extrait lu : « ${snip} »` };
+    }
 
     const cas = m[2].replace(/[^\d]/g, '');
     const dec = m[3].replace(/[^\d]/g, '');
@@ -1087,6 +1113,149 @@ async function checkArboReunion(data) {
 // ⚠️ Depuis 11/2025 l'appname ReliefWeb doit être PRÉ-APPROUVÉ : tant que APPNAME
 // (dans reliefweb.js) n'est pas renseigné avec un nom approuvé, l'API refuse —
 // l'échec est tracé, jamais bloquant.
+// ── Peste : extraction commune OMS / UKHSA ─────────────────────────────────────────────
+// Ne retient que les cas CONFIRMÉS. Une phrase qui annonce « N confirmed, probable and
+// suspected cases » ne correspond pas au motif (le nombre doit précéder directement
+// « confirmed … cases »). Si la phrase retenue parle aussi de cas suspects/probables, les
+// décès sont ignorés : on ne sait pas s'ils portent sur les seuls confirmés.
+function extractPlagueConfirmed(text, fallbackDate) {
+  const N = '(\\d{1,3}(?:[ ,]\\d{3})+|\\d+|' + Object.keys(EN_NUM).join('|') + ')';
+  const toN = (x) => { const k = String(x).toLowerCase(); return EN_NUM[k] ?? (+k.replace(/[ ,]/g, '') || null); };
+  const D = '(\\d{1,2}\\s+(?:January|February|March|April|May|June|July|August|September|October|November|December)(?:\\s+\\d{4})?)';
+  const sentences = text.replace(/\s+/g, ' ').split(/(?<=[.;])\s+(?=[A-Z])/);
+  let best = null;
+  for (const sRaw of sentences) {
+    const s = sRaw.trim();
+    const m = s.match(new RegExp(`${N}\\s+(?:laboratory[- ])?confirmed\\s+(?:human\\s+)?(?:pneumonic\\s+|bubonic\\s+)?(?:plague\\s+)?cases?\\b(?:,?\\s+(?:including|with)\\s+${N}\\s+(?:related\\s+)?deaths?)?`, 'i'));
+    if (!m) continue;
+    const cas = toN(m[1]);
+    if (!cas) continue;
+    const mixed = /suspect|probable/i.test(s);
+    const dec = (!mixed && m[2]) ? toN(m[2]) : null;
+    // Date de fin de période : « Between 20 July and 18 November 2026 », « As of 18 November 2026 »
+    let d = null, period = null;
+    const pm = s.match(new RegExp(`(?:Between|From)\\s+${D}\\s+(?:and|to|through)\\s+${D}`, 'i'));
+    const am = s.match(new RegExp(`(?:As of|Up to|By)\\s+${D}`, 'i'));
+    const pick = pm ? pm[2] : (am ? am[1] : null);
+    if (pick) {
+      const dm = pick.match(/(\d{1,2})\s+(\w+)(?:\s+(\d{4}))?/);
+      const yr = dm[3] ? +dm[3] : (fallbackDate || new Date()).getFullYear();
+      d = new Date(yr, EN_MONTH[dm[2].toLowerCase()] - 1, +dm[1]);
+      if (fallbackDate && d > fallbackDate) d = fallbackDate;
+      const FRM = { january:'janvier', february:'février', march:'mars', april:'avril', may:'mai', june:'juin', july:'juillet', august:'août', september:'septembre', october:'octobre', november:'novembre', december:'décembre' };
+      const fr = (x) => x.replace(/[A-Za-z]+/, (w) => FRM[w.toLowerCase()] || w);
+      if (pm) period = `du ${fr(pm[1])} au ${fr(pm[2])}`;
+    }
+    if (!d) d = fallbackDate;
+    if (!d) continue;
+    const districts = (s.match(/(?:across|in)\s+(\d+)\s+districts?/i) || [])[1] || null;
+    // Le plus grand cumul gagne (un résumé peut citer un sous-groupe : « 4 confirmed cases in X district »)
+    if (!best || cas > best.cas) best = { cas, dec, date: d, period, districts, mixed, sentence: s };
+  }
+  return best;
+}
+const PLAGUE_COUNTRY = (label) => whoCountryEN(String(label || '').replace(/^.*?[–-]\s*/, '').split(/,|\s+and\s+/)[0] || '');
+
+// ── Source : OMS — bulletins DON consacrés à la peste ─────────────────────────────────
+async function checkWHOPlague(data) {
+  const apiUrl = 'https://www.who.int/api/news/outbreaks?%24orderby=PublicationDate%20desc&%24top=40&%24format=json';
+  const docs = [...(data._whoPlagueDons || [])];
+  delete data._whoPlagueDons;
+  let apiErr = null;
+  try {
+    const r = await fetchWithTimeout(apiUrl, TIMEOUT_MS);
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const payload = await r.json();
+    const items = Array.isArray(payload) ? payload : (payload && payload.value) || [];
+    for (const it of items) {
+      if (!/plague/i.test(it.Title || '')) continue;
+      const id = it.DonId || it.UrlName || it.Title;
+      if (docs.some(x => x.id === id)) continue;
+      docs.push({ id, title: it.Title, text: stripTags(Object.values(it).filter(v => typeof v === 'string').join(' . ')),
+        pub: it.PublicationDate ? new Date(it.PublicationDate) : null });
+    }
+  } catch (err) { apiErr = err.message || String(err); }
+  const done = [], seen = [];
+  for (const doc of docs) {
+    const pdm = !doc.pub && doc.text.match(/(\d{1,2}\s+(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{4})/);
+    const pub = doc.pub || (pdm ? parseEnDate(pdm[1]) : null);
+    if (pub && (Date.now() - pub) / 864e5 > 120) continue; // bulletins anciens : ignorés
+    const en = PLAGUE_COUNTRY(doc.title);
+    if (!en) continue;
+    seen.push(`« ${doc.title} »`);
+    const f = extractPlagueConfirmed(doc.text, pub);
+    if (!f) continue;
+    const pneumo = /pneumonic/i.test(doc.text) ? ', forme pulmonaire mentionnée' : '';
+    const label = `OMS ${doc.id} (auto) — ${f.cas} cas confirmés${f.dec != null ? `, ${f.dec} décès` : ''}${f.period ? `, ${f.period}` : ''}${pneumo}`;
+    if (applyIfNewer(data, `plague|${en}`, f.date, String(f.cas), f.dec != null ? String(f.dec) : null, label, { noSeries: en !== 'Madagascar' }))
+      done.push(`${en} ${f.cas}${f.dec != null ? '/' + f.dec : ''}${pneumo}`);
+  }
+  if (apiErr && !docs.length) return { source: 'OMS (peste)', auto: true, status: 'failed', what: `API OMS inaccessible pour la peste (${apiErr}).` };
+  if (done.length) return { source: 'OMS (peste)', auto: true, status: 'updated', what: `Peste mise à jour via l'OMS : ${done.join(' ; ')} (cas confirmés uniquement).` };
+  return { source: 'OMS (peste)', auto: true, status: 'checked', what: seen.length
+    ? `Bulletin(s) OMS peste lu(s) (${seen.join(', ')}) — pas de cumul de cas confirmés plus récent que la valeur publiée.`
+    : `Aucun bulletin OMS sur la peste dans les 40 derniers DON ni parmi les DON sondés.` };
+}
+
+// ── Source : UKHSA — « Outbreaks under monitoring » (hebdomadaire) ──────────────────────
+// Page GOV.UK par semaine épidémiologique, un tableau par événement (Disease or pathogen /
+// Location / Status / Reporting date / Summary). On lit les 3 dernières semaines publiées et
+// on retient, pour la peste, le bilan cumulé de cas confirmés le plus récent.
+const UKHSA_PATHO = [['plague', /plague|Yersinia pestis/i]];
+async function checkUKHSA(data) {
+  const now = new Date();
+  const years = now.getMonth() === 0 ? [now.getFullYear(), now.getFullYear() - 1] : [now.getFullYear()];
+  try {
+    const weeks = [];
+    for (const y of years) {
+      const idxUrl = `https://www.gov.uk/government/publications/outbreaks-under-monitoring-in-${y}`;
+      const r = await fetchWithTimeout(idxUrl, TIMEOUT_MS);
+      if (!r.ok) { if (y === years[0]) throw new Error(`HTTP ${r.status} sur la page d'index ${y}`); continue; }
+      const html = await r.text();
+      for (const m of html.matchAll(/href="(\/government\/publications\/outbreaks-under-monitoring-in-\d{4}\/outbreaks-under-monitoring-week-(\d{1,2})-[^"#?]+)"/gi)) {
+        const url = 'https://www.gov.uk' + m[1];
+        if (!weeks.some(w => w.url === url)) weeks.push({ url, y, wk: +m[2] });
+      }
+    }
+    if (!weeks.length) return { source: 'UKHSA', auto: true, status: 'failed', what: `UKHSA : aucun lien de semaine trouvé sur la page d'index (structure modifiée) — vérification manuelle recommandée.` };
+    weeks.sort((a, b) => (b.y - a.y) || (b.wk - a.wk));
+    const done = [], signals = [];
+    for (const w of weeks.slice(0, 3)) {
+      const r = await fetchWithTimeout(w.url, TIMEOUT_MS);
+      if (!r.ok) continue;
+      const html = await r.text();
+      const endM = stripTags(html).match(/week ending\s+(\d{1,2}\s+\w+\s+\d{4})/i);
+      const weekEnd = endM ? parseEnDate(endM[1]) : null;
+      for (const tm of html.matchAll(/<table[\s\S]*?<\/table>/gi)) {
+        const t = stripTags(tm[0]);
+        const f = (k, next) => (t.match(new RegExp(`${k}\\s+(.+?)\\s+(?:${next})`, 'i')) || [])[1] || '';
+        const disease = f('Disease or pathogen', 'Location');
+        const pid = (UKHSA_PATHO.find(([, re]) => re.test(disease)) || [null])[0];
+        if (!pid) continue;
+        const loc = f('Location', 'Status');
+        const summary = (t.match(/Summary\s+(.+?)(?:\s+Further information|$)/i) || [])[1] || '';
+        const rep = parseEnDate(f('Reporting date', 'Summary')) || weekEnd || new Date();
+        const en = whoCountryEN(loc);
+        const viaMedia = /media reported|media report/i.test(summary);
+        const pneumo = /pneumonic/i.test(disease + ' ' + summary);
+        const x = extractPlagueConfirmed(summary, weekEnd && weekEnd > rep ? weekEnd : rep);
+        if (!x) { signals.push(`${en} (S${w.wk}${pneumo ? ', pulmonaire' : ''}) : ${summary.split(/(?<=\.)\s/)[0].slice(0, 160)}`); continue; }
+        const label = `UKHSA Outbreaks under monitoring S${w.wk}${viaMedia ? ' (relai presse)' : ''} — ${x.cas} cas confirmés`
+          + `${x.dec != null ? `, ${x.dec} décès` : ''}${x.districts ? `, ${x.districts} districts` : ''}${x.period ? `, ${x.period}` : ''}${pneumo ? ', forme pulmonaire signalée' : ''}`;
+        if (applyIfNewer(data, `${pid}|${en}`, x.date, String(x.cas), x.dec != null ? String(x.dec) : null, label, { noSeries: en !== 'Madagascar' }))
+          done.push(`peste ${en} ${x.cas}${x.dec != null ? '/' + x.dec : ''} (S${w.wk}${viaMedia ? ', relai presse' : ''}${pneumo ? ', pulmonaire' : ''})`);
+        else signals.push(`${en} S${w.wk} : ${x.cas} confirmés — déjà publié ou plus ancien`);
+      }
+    }
+    if (done.length) return { source: 'UKHSA', auto: true, status: 'updated', what: `Mis à jour via l'UKHSA (source de second rang) : ${done.join(' ; ')}.` };
+    return { source: 'UKHSA', auto: true, status: 'checked', what: signals.length
+      ? `UKHSA lu (semaines ${weeks.slice(0, 3).map(w => w.wk).join(', ')}) — ${signals.join(' ; ')}.`
+      : `UKHSA lu (semaines ${weeks.slice(0, 3).map(w => w.wk).join(', ')}) — aucun événement peste.` };
+  } catch (err) {
+    return { source: 'UKHSA', auto: true, status: 'failed', what: `UKHSA inaccessible (${err.message || err}).` };
+  }
+}
+
 async function checkReliefWeb(data) {
   try {
     const eps = await fetchEpidemics({ limit: 30 });
@@ -1120,6 +1289,7 @@ const SOURCE_NAME_MAP = {
   'SpF Océan Indien (bulletin)': 'Santé publique France — Bulletin Océan Indien (La Réunion)',
   'ARS La Réunion (mpox)': 'ARS La Réunion — page mpox',
   'COREB (veille REB)': 'COREB — Veille épidémiologique REB',
+  'UKHSA': 'UKHSA — Outbreaks under monitoring',
 };
 
 // ── Niveaux de gravité automatiques (cartes, alertes, foyers actifs) ─────────────
@@ -1132,6 +1302,7 @@ const SOURCE_NAME_MAP = {
 //   1 Surveillance : épidémie déclarée terminée, cas importés seulement, ou rien depuis > 60 j
 // Un niveau ne baisse donc qu'après 30 jours sans évolution des chiffres. L'état (dernières
 // valeurs vues, date du dernier mouvement) est conservé dans data._levelState.
+const LEVEL_MANUAL = new Set(['plague']);
 const LEVEL_LBL = ['Aucun signal', 'Surveillance', 'Vigilance', 'Alerte', 'Urgence'];
 // Nom affiché des zones dans les fiches d'alerte et la synthèse
 const ZONE_FR = { 'Dem. Rep. Congo': 'RDC', 'Uganda': 'Ouganda', 'Kenya': 'Kenya', 'Nigeria': 'Nigéria', 'Tanzania': 'Tanzanie',
@@ -1234,6 +1405,11 @@ function autoLevels(data, stamp) {
     const who = !isReunionCumul && data.whoRisk && data.whoRisk[key];
     const whoOk = who && who.lvl && days(parseFrDate(who.date)) <= 90;
     let basis = 'Règle REB RUN';
+    // Pathogènes à niveau manuel (peste) : seul un avis OMS récent ou une fin d'épidémie le modifie.
+    if (LEVEL_MANUAL.has(pid) && !whoOk && !ended) {
+      (data._levelBasis = data._levelBasis || {})[key] = { basis: 'Niveau manuel', why: 'peste : niveau fixé par l’équipe REB (chiffres mis à jour automatiquement)' };
+      continue;
+    }
     if (ended) { lvl = 1; why = 'épidémie déclarée terminée'; }
     else if (orsecOk) { lvl = orsec.lvl; why = `phase ORSEC « ${orsec.raw} », bulletin SpF du ${orsec.date}`; basis = 'Phase ORSEC (ARS)'; }
     else if (whoOk) { lvl = who.lvl; why = `risque ${who.scope} « ${who.label} » selon l'OMS, ${who.don} du ${who.date}`; basis = 'Risque OMS'; }
@@ -1462,11 +1638,46 @@ function deriveDashboard(data, checkLogs = []) {
   }
 }
 
+// ── Corrections ponctuelles (chacune ne s'exécute qu'une fois, repérée dans data.meta) ──────
+function oneOffFixes(data) {
+  const logs = [];
+  const stamp = nowStampFR();
+  // 29/11/2026 — Faux cas Ebola au Congo (Brazzaville) : le motif pays prenait « Democratic Republic
+  // of the Congo » pour « Republic of the Congo » (sigle balisé ou forme « … Congo (The) »). Aucun cas
+  // n'a été signalé à Brazzaville (DON630, ECDC). On retire le relevé, sa zone d'alerte, sa ligne de
+  // synthèse et son niveau sur la carte mondiale — seulement s'il vient de l'extraction automatique.
+  if (!data.meta.fix_congo_20261129) {
+    const rec = data.cases['ebola_bdb|Congo'];
+    if (rec && /\(Congo — /.test(rec.source || '')) {
+      delete data.cases['ebola_bdb|Congo'];
+      if (data._levelState) delete data._levelState['ebola_bdb|Congo'];
+      if (data._levelBasis) delete data._levelBasis['ebola_bdb|Congo'];
+      if (data.world && data.world.ebola_bdb) delete data.world.ebola_bdb.Congo;
+      for (const al of (data.alerts || [])) if (PATHO_OF_ALERT(al) === 'ebola_bdb') al.zones = (al.zones || []).filter(z => z.zone !== 'Congo');
+      for (const sy of (data.synth || [])) if (/Ebola/i.test(sy.name || '')) sy.rows = (sy.rows || []).filter(r => r.zone !== 'Congo');
+      logs.push({ date: stamp, auto: true, status: 'updated', src: 'Correction', what: 'Ebola : relevé « Congo (Brazzaville) » retiré — faux positif du motif pays (confusion avec la RDC) ; aucun cas signalé à Brazzaville par l’OMS ni l’ECDC.' });
+    }
+    data.meta.fix_congo_20261129 = true;
+  }
+  // Source UKHSA (ajoutée le 29/11/2026) : entrée créée dans l'onglet Sources si absente.
+  data.sources = data.sources || [];
+  if (!data.sources.some(x => x.name === 'UKHSA — Outbreaks under monitoring')) {
+    const at = Math.max(0, data.sources.findIndex(x => /^OMS/.test(x.name)) + 1);
+    data.sources.splice(at, 0, { name: 'UKHSA — Outbreaks under monitoring',
+      url: `https://www.gov.uk/government/publications/outbreaks-under-monitoring-in-${new Date().getFullYear()}`,
+      scope: 'Peste (Madagascar) · relevé hebdomadaire des événements suivis par l’agence britannique — source de second rang (relaie souvent la presse), cas confirmés uniquement',
+      last: '—', auto: true });
+  }
+  return logs;
+}
+
 async function main() {
   const raw = await readFile(DATA_PATH, 'utf8');
   const data = JSON.parse(raw);
   data.updates = data.updates || [];
   data.cases = data.cases || {};
+  data.meta = data.meta || {};
+  const fixLogs = oneOffFixes(data);
 
   console.log('[REB RUN] Vérification CDC…');
   const cdcLog = await checkCDC(data);
@@ -1491,6 +1702,14 @@ async function main() {
   console.log('[REB RUN] Vérification bulletin SpF Océan Indien (Réunion)…');
   const bullLog = await checkBulletinReunion(data);
   console.log('[REB RUN]', bullLog.what);
+
+  console.log('[REB RUN] Vérification peste (OMS)…');
+  const whoPlagueLog = await checkWHOPlague(data);
+  console.log('[REB RUN]', whoPlagueLog.what);
+
+  console.log('[REB RUN] Vérification UKHSA (Outbreaks under monitoring)…');
+  const ukhsaLog = await checkUKHSA(data);
+  console.log('[REB RUN]', ukhsaLog.what);
 
   console.log('[REB RUN] Relevé des niveaux de risque OMS…');
   const whoRiskLog = await checkWHORisk(data);
@@ -1525,6 +1744,8 @@ async function main() {
     { log: whoRiskLog, src: 'OMS (risque)' },
     { log: arboLog,   src: 'Odissé (SpF)' },
     { log: rwLog,     src: 'ReliefWeb' },
+    { log: whoPlagueLog, src: 'OMS (peste)' },
+    { log: ukhsaLog,  src: 'UKHSA' },
   ];
   // Suivi des échecs consécutifs par source : au 3e échec d'affilée, on ajoute une entrée
   // de journal distincte et bien visible (statut 'stale') pour signaler qu'un motif est
@@ -1549,6 +1770,7 @@ async function main() {
   // prolongé n'a que l'entrée « stale », qui porte déjà la cause.
   const staleSrc = new Set(staleAlerts.map(s => s.src));
   data.updates = [
+    ...fixLogs,
     ...staleAlerts,
     ...anomalyEntries,
     ...checkList.filter(({ src }) => !staleSrc.has(src))
