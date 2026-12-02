@@ -157,7 +157,7 @@
     },
     "marburg": {},
     "lassa": {
-      "Nigeria": 2,
+      "Nigeria": 4,
       "Liberia": 2,
       "Sierra Leone": 2,
       "Guinea": 1,
@@ -175,7 +175,7 @@
       "India": 1,
       "South Africa": 1,
       "Namibia": 1,
-      "Mauritania": 1,
+      "Mauritania": 2,
       "Senegal": 1,
       "Sudan": 1,
       "Uganda": 1,
@@ -514,13 +514,13 @@
       "source": "MoH Comores / OMS"
     },
     "lassa|Nigeria": {
-      "cas": "1138",
-      "dec": "268",
-      "date": "04/10/2026",
-      "source": "COREB — Veille du 28 octobre 2026 (Nigéria)",
-      "prevCas": "1086",
-      "prevDec": "259",
-      "prevDate": "06/09/2026"
+      "cas": "1226",
+      "dec": "278",
+      "date": "15/11/2026",
+      "source": "COREB — Veille du 01 décembre 2026 (Nigéria)",
+      "prevCas": "1138",
+      "prevDec": "268",
+      "prevDate": "04/10/2026"
     },
     "dengue|Brazil": {
       "cas": "≈ 6 M",
@@ -617,6 +617,12 @@
       "dec": "11",
       "date": "03/11/2026",
       "source": "COREB — Veille du 10 novembre 2026 (Irak)"
+    },
+    "cchf|Mauritania": {
+      "cas": "3",
+      "dec": "2",
+      "date": "25/10/2026",
+      "source": "COREB — Veille du 01 décembre 2026 (Mauritanie)"
     }
   },
   "alerts": [
@@ -681,7 +687,7 @@
           "cas": 2049,
           "dec": 7,
           "basis": "Règle REB RUN",
-          "basisWhy": "aucune évolution depuis 172 j"
+          "basisWhy": "aucune évolution depuis 173 j"
         },
         {
           "zone": "RDC",
@@ -703,7 +709,7 @@
           "cas": 105,
           "dec": 6,
           "basis": "Règle REB RUN",
-          "basisWhy": "aucune évolution depuis 283 j"
+          "basisWhy": "aucune évolution depuis 284 j"
         }
       ]
     },
@@ -1130,7 +1136,7 @@
       "name": "COREB — Veille épidémiologique REB",
       "url": "https://www.coreb.infectiologie.com/fr/veille-epidemiologique-reb.html",
       "scope": "Source prioritaire · sélection bimensuelle d’alertes REB par la mission COREB nationale (FHCC, Lassa, FHV…)",
-      "last": "01/12/2026",
+      "last": "02/12/2026",
       "auto": true,
       "priority": true
     },
@@ -1146,14 +1152,14 @@
       "name": "OMS — Disease Outbreak News",
       "url": "https://www.who.int/emergencies/disease-outbreak-news",
       "scope": "Bulletins DON · toutes pathologies REB",
-      "last": "01/12/2026",
+      "last": "02/12/2026",
       "auto": true
     },
     {
       "name": "UKHSA — Outbreaks under monitoring",
       "url": "https://www.gov.uk/government/publications/outbreaks-under-monitoring-in-2026",
       "scope": "Peste (Madagascar) · relevé hebdomadaire des événements suivis par l’agence britannique — source de second rang (relaie souvent la presse), cas confirmés uniquement",
-      "last": "01/12/2026",
+      "last": "02/12/2026",
       "auto": true
     },
     {
@@ -1183,14 +1189,14 @@
       "name": "Odissé — Santé publique France (API JSON)",
       "url": "https://odisse.santepubliquefrance.fr/pages/accueil/",
       "scope": "La Réunion · arboviroses en déclaration obligatoire (dengue, chik) · sans authentification — relevé complété par le bulletin SpF quand celui-ci est plus récent",
-      "last": "01/12/2026",
+      "last": "02/12/2026",
       "auto": true
     },
     {
       "name": "ReliefWeb (API JSON)",
       "url": "https://reliefweb.int",
       "scope": "OI & Afrique de l'Est · alertes épidémies (signal précoce) · appname approuvé, source active",
-      "last": "01/12/2026",
+      "last": "02/12/2026",
       "auto": true
     },
     {
@@ -1218,7 +1224,7 @@
       "name": "Santé publique France — Bulletin Océan Indien (La Réunion)",
       "url": "https://www.santepubliquefrance.fr/regions-et-territoires/ocean-indien/bulletin-regional",
       "scope": "La Réunion · bulletin de surveillance hebdomadaire (dengue, chik, leptospirose, mpox, grippe, bronchiolite)",
-      "last": "01/12/2026",
+      "last": "02/12/2026",
       "auto": true
     },
     {
@@ -1232,7 +1238,7 @@
       "name": "ARS La Réunion — page mpox",
       "url": "https://www.lareunion.ars.sante.fr/variole-b-mpox-situation-la-reunion-vigilance-aux-voyageurs",
       "scope": "La Réunion · cumul mpox (repli à URL stable si le bulletin SpF change de format)",
-      "last": "01/12/2026",
+      "last": "02/12/2026",
       "auto": true
     },
     {
@@ -1244,6 +1250,111 @@
     }
   ],
   "updates": [
+    {
+      "date": "02/12 · 23:35",
+      "auto": true,
+      "status": "updated",
+      "src": "Niveaux automatiques",
+      "what": "lassa · Nigeria : Vigilance → Urgence — Règle REB RUN (nouveaux décès il y a 17 j)."
+    },
+    {
+      "date": "02/12 · 23:35",
+      "auto": true,
+      "status": "updated",
+      "src": "Niveaux automatiques",
+      "what": "cchf · Mauritania : Surveillance → Vigilance — Règle REB RUN (dernier mouvement il y a 38 j)."
+    },
+    {
+      "date": "02/12 · 23:35",
+      "auto": true,
+      "status": "disabled",
+      "what": "CDC désactivé — le fichier CSV refuse les requêtes automatiques (HTTP 403) ; chiffres Ebola couverts par l'ECDC et l'OMS. Page conservée en consultation manuelle.",
+      "src": "CDC"
+    },
+    {
+      "date": "02/12 · 23:35",
+      "auto": true,
+      "status": "checked",
+      "what": "Aucun bulletin OMS récent sur Ebola Bundibugyo (API et pages DON sondées après le DON630).",
+      "src": "OMS"
+    },
+    {
+      "date": "02/12 · 23:35",
+      "auto": true,
+      "status": "checked",
+      "what": "ECDC vérifié pour Ebola Bundibugyo — RDC déjà à jour.",
+      "src": "ECDC"
+    },
+    {
+      "date": "02/12 · 23:35",
+      "auto": true,
+      "status": "disabled",
+      "what": "Africa CDC désactivé — leur page de référence fixe n'est plus mise à jour (reste bloquée sur le rapport du 18/05) ; les rapports récents changent d'URL à chaque parution.",
+      "src": "Africa CDC"
+    },
+    {
+      "date": "02/12 · 23:35",
+      "auto": true,
+      "status": "disabled",
+      "what": "ESCMID Epi Alert désactivé — phrasé trop variable d'une semaine à l'autre pour une extraction fiable ; bulletin conservé en consultation manuelle.",
+      "src": "ESCMID"
+    },
+    {
+      "date": "02/12 · 23:35",
+      "auto": true,
+      "status": "checked",
+      "what": "Bulletin SpF Océan Indien (27/11/2026) vérifié — aucun chiffre nouveau cette semaine (rubriques qualitatives ou valeurs inchangées).",
+      "src": "SpF Océan Indien (bulletin)"
+    },
+    {
+      "date": "02/12 · 23:35",
+      "auto": true,
+      "status": "checked",
+      "what": "ARS La Réunion : 29 cas de mpox lus sur la page, mais aucune date de mise à jour lisible — chiffre non publié (vérification manuelle).",
+      "src": "ARS La Réunion (mpox)"
+    },
+    {
+      "date": "02/12 · 23:35",
+      "auto": true,
+      "status": "updated",
+      "what": "Nouvelle veille COREB détectée : Veille du 01 décembre 2026 — chiffres intégrés : Fièvre de Lassa Nigéria 1226/278 ; Fièvre hémorragique Crimée-Congo Mauritanie 3/2.",
+      "src": "COREB (veille REB)"
+    },
+    {
+      "date": "02/12 · 23:35",
+      "auto": true,
+      "status": "checked",
+      "what": "Aucune nouvelle évaluation de risque OMS dans les 40 derniers DON.",
+      "src": "OMS (risque)"
+    },
+    {
+      "date": "02/12 · 23:35",
+      "auto": true,
+      "status": "checked",
+      "what": "Odissé/SpF interrogé — cas arboviroses Réunion inchangés depuis le dernier relevé.",
+      "src": "Odissé (SpF)"
+    },
+    {
+      "date": "02/12 · 23:35",
+      "auto": true,
+      "status": "updated",
+      "what": "30 alerte(s) épidémie active(s) recensée(s) dans la zone (ReliefWeb).",
+      "src": "ReliefWeb"
+    },
+    {
+      "date": "02/12 · 23:35",
+      "auto": true,
+      "status": "checked",
+      "what": "Aucun bulletin OMS sur la peste dans les 40 derniers DON ni parmi les DON sondés.",
+      "src": "OMS (peste)"
+    },
+    {
+      "date": "02/12 · 23:35",
+      "auto": true,
+      "status": "checked",
+      "what": "UKHSA lu (semaines 47, 46, 45) — Madagascar S47 : 44 confirmés — déjà publié ou plus ancien.",
+      "src": "UKHSA"
+    },
     {
       "date": "01/12 · 18:20",
       "auto": true,
@@ -1558,121 +1669,16 @@
       "status": "updated",
       "what": "Ebola Bundibugyo / RDC mis à jour via ECDC : 12021 cas, 5904 décès (24 November 2026).",
       "src": "ECDC"
-    },
-    {
-      "date": "29/11 · 18:49",
-      "auto": true,
-      "status": "disabled",
-      "what": "Africa CDC désactivé — leur page de référence fixe n'est plus mise à jour (reste bloquée sur le rapport du 18/05) ; les rapports récents changent d'URL à chaque parution.",
-      "src": "Africa CDC"
-    },
-    {
-      "date": "29/11 · 18:49",
-      "auto": true,
-      "status": "disabled",
-      "what": "ESCMID Epi Alert désactivé — phrasé trop variable d'une semaine à l'autre pour une extraction fiable ; bulletin conservé en consultation manuelle.",
-      "src": "ESCMID"
-    },
-    {
-      "date": "29/11 · 18:49",
-      "auto": true,
-      "status": "checked",
-      "what": "Bulletin SpF Océan Indien (27/11/2026) vérifié — aucun chiffre nouveau cette semaine (rubriques qualitatives ou valeurs inchangées).",
-      "src": "SpF Océan Indien (bulletin)"
-    },
-    {
-      "date": "29/11 · 18:49",
-      "auto": true,
-      "status": "checked",
-      "what": "ARS La Réunion : 29 cas de mpox lus sur la page, mais aucune date de mise à jour lisible — chiffre non publié (vérification manuelle).",
-      "src": "ARS La Réunion (mpox)"
-    },
-    {
-      "date": "29/11 · 18:49",
-      "auto": true,
-      "status": "checked",
-      "what": "COREB vérifiée — dernière veille toujours celle du 10/11/2026.",
-      "src": "COREB (veille REB)"
-    },
-    {
-      "date": "29/11 · 18:49",
-      "auto": true,
-      "status": "checked",
-      "what": "Aucune nouvelle évaluation de risque OMS dans les 40 derniers DON.",
-      "src": "OMS (risque)"
-    },
-    {
-      "date": "29/11 · 18:49",
-      "auto": true,
-      "status": "checked",
-      "what": "Odissé/SpF interrogé — cas arboviroses Réunion inchangés depuis le dernier relevé.",
-      "src": "Odissé (SpF)"
-    },
-    {
-      "date": "29/11 · 18:49",
-      "auto": true,
-      "status": "updated",
-      "what": "30 alerte(s) épidémie active(s) recensée(s) dans la zone (ReliefWeb).",
-      "src": "ReliefWeb"
-    },
-    {
-      "date": "29/11 · 18:49",
-      "auto": true,
-      "status": "checked",
-      "what": "Aucun bulletin OMS sur la peste dans les 40 derniers DON ni parmi les DON sondés.",
-      "src": "OMS (peste)"
-    },
-    {
-      "date": "29/11 · 18:49",
-      "auto": true,
-      "status": "updated",
-      "what": "Mis à jour via l'UKHSA (source de second rang) : peste Madagascar 44/11 (S47, relai presse, pulmonaire).",
-      "src": "UKHSA"
-    },
-    {
-      "date": "29/11 · 09:39",
-      "auto": true,
-      "status": "stale",
-      "what": "⚠ Échec depuis 33 relevés consécutifs — Échec d'extraction sur ECDC (Ebola Bundibugyo) — motif non trouvé.",
-      "src": "ECDC"
-    },
-    {
-      "date": "29/11 · 09:39",
-      "auto": true,
-      "status": "disabled",
-      "what": "CDC désactivé — le fichier CSV refuse les requêtes automatiques (HTTP 403) ; chiffres Ebola couverts par l'ECDC et l'OMS. Page conservée en consultation manuelle.",
-      "src": "CDC"
-    },
-    {
-      "date": "29/11 · 09:39",
-      "auto": true,
-      "status": "checked",
-      "what": "Aucun bulletin OMS récent sur Ebola Bundibugyo (API et pages DON sondées après le DON630).",
-      "src": "OMS"
-    },
-    {
-      "date": "29/11 · 09:39",
-      "auto": true,
-      "status": "disabled",
-      "what": "Africa CDC désactivé — leur page de référence fixe n'est plus mise à jour (reste bloquée sur le rapport du 18/05) ; les rapports récents changent d'URL à chaque parution.",
-      "src": "Africa CDC"
-    },
-    {
-      "date": "29/11 · 09:39",
-      "auto": true,
-      "status": "disabled",
-      "what": "ESCMID Epi Alert désactivé — phrasé trop variable d'une semaine à l'autre pour une extraction fiable ; bulletin conservé en consultation manuelle.",
-      "src": "ESCMID"
     }
   ],
   "reunionBulletin": {
     "date": "27/11/2026",
     "url": "https://www.santepubliquefrance.fr/regions-et-territoires/ocean-indien/bulletin-regional/surveillance-sanitaire-a-la-reunion-bulletin-du-27-novembre-2026",
-    "fetchedAt": "01/12 · 18:20",
+    "fetchedAt": "02/12 · 23:35",
     "extractOk": true
   },
   "reliefweb": {
-    "fetchedAt": "01/12 · 18:20",
+    "fetchedAt": "02/12 · 23:35",
     "alerts": [
       {
         "id": "52680",
@@ -1892,11 +1898,16 @@
     "UKHSA": 0
   },
   "corebVeille": {
-    "date": "10/11/2026",
-    "label": "Veille du 10 novembre 2026",
-    "url": "https://www.coreb.infectiologie.com/UserFiles/File/veille-reb/veille-epidemiologique-reb-de-la-coreb-20261110.pdf",
+    "date": "01/12/2026",
+    "label": "Veille du 01 décembre 2026",
+    "url": "https://www.coreb.infectiologie.com/UserFiles/File/veille-reb/20261201-veille-epidemiologique-reb-de-la-coreb.pdf",
     "page": "https://www.coreb.infectiologie.com/fr/veille-epidemiologique-reb.html",
     "recent": [
+      {
+        "label": "Veille du 01 décembre 2026",
+        "url": "https://www.coreb.infectiologie.com/UserFiles/File/veille-reb/20261201-veille-epidemiologique-reb-de-la-coreb.pdf",
+        "date": "01/12/2026"
+      },
       {
         "label": "Veille du 10 novembre 2026",
         "url": "https://www.coreb.infectiologie.com/UserFiles/File/veille-reb/veille-epidemiologique-reb-de-la-coreb-20261110.pdf",
@@ -1906,11 +1917,6 @@
         "label": "Veille du 28 octobre 2026",
         "url": "https://www.coreb.infectiologie.com/UserFiles/File/veille-reb/veille-epidemiologique-reb-de-la-coreb-20261028.pdf",
         "date": "28/10/2026"
-      },
-      {
-        "label": "Veille du 13 octobre 2026",
-        "url": "https://www.coreb.infectiologie.com/UserFiles/File/veille-reb/veille-epidemiologique-reb-de-la-coreb-20261013.pdf",
-        "date": "13/10/2026"
       }
     ],
     "mentions": [
@@ -1918,10 +1924,11 @@
       "lassa",
       "ebola_bdb",
       "mpox",
+      "mers",
       "h5n1"
     ],
     "pdfOk": true,
-    "fetchedAt": "01/12 · 18:20",
+    "fetchedAt": "02/12 · 23:35",
     "signals": [
       {
         "title": "Ebola - Afrique",
@@ -1930,10 +1937,10 @@
           {
             "fr": "Afrique",
             "en": null,
-            "cas": 10879,
-            "dec": 5302,
+            "cas": 12366,
+            "dec": 6082,
             "imported": false,
-            "date": "06/11/2026"
+            "date": "29/11/2026"
           }
         ]
       },
@@ -1944,74 +1951,66 @@
           {
             "fr": "Nigéria",
             "en": "Nigeria",
-            "cas": 1138,
-            "dec": 268,
+            "cas": 1226,
+            "dec": 278,
             "imported": false,
-            "date": "04/10/2026"
+            "date": "15/11/2026"
           }
         ]
       },
       {
-        "title": "Fièvre hémorragique Crimée-Congo – Afghanistan / Irak",
+        "title": "Fièvre hémorragique Crimée-Congo – Mauritanie",
         "pid": "cchf",
         "countries": [
           {
-            "fr": "Afghanistan",
-            "en": "Afghanistan",
-            "cas": 220,
-            "dec": 5,
+            "fr": "Mauritanie",
+            "en": "Mauritania",
+            "cas": 3,
+            "dec": 2,
             "imported": false,
-            "date": "03/10/2026"
-          },
-          {
-            "fr": "Irak",
-            "en": "Iraq",
-            "cas": 169,
-            "dec": 11,
-            "imported": false,
-            "date": "03/11/2026"
+            "date": "25/10/2026"
           }
         ]
       },
       {
-        "title": "Grippe aviaire A(H5N1) – Etats-Unis",
-        "pid": null,
+        "title": "MERS-CoV – Qatar",
+        "pid": "mers",
         "countries": [
           {
-            "fr": "Etats-Unis",
+            "fr": "Qatar",
             "en": null,
-            "cas": 74,
-            "dec": 3,
+            "cas": 10,
+            "dec": 1,
             "imported": false,
-            "date": "05/11/2026"
+            "date": "13/11/2026"
           }
         ]
       },
       {
-        "title": "Grippe aviaire A(H9N2) – Chine",
+        "title": "Grippe aviaire A(H9N2) - Chine",
         "pid": null,
         "countries": [
           {
             "fr": "Chine",
             "en": "China",
-            "cas": 189,
-            "dec": 2,
+            "cas": 191,
+            "dec": null,
             "imported": false,
-            "date": "13/10/2026"
+            "date": "24/10/2026"
           }
         ]
       },
       {
-        "title": "Diphtérie – Afrique",
+        "title": "Diphtérie – Nigéria",
         "pid": null,
         "countries": [
           {
-            "fr": "Afrique",
-            "en": null,
-            "cas": null,
-            "dec": null,
+            "fr": "Nigéria",
+            "en": "Nigeria",
+            "cas": 37529,
+            "dec": 1126,
             "imported": false,
-            "date": "10/11/2026"
+            "date": "07/11/2026"
           }
         ]
       }
@@ -2126,10 +2125,10 @@
       ]
     },
     "lassa|Nigeria": {
-      "cas": 1138,
-      "dec": 268,
-      "casRiseAt": "04/10/2026",
-      "decRiseAt": "04/10/2026",
+      "cas": 1226,
+      "dec": 278,
+      "casRiseAt": "15/11/2026",
+      "decRiseAt": "15/11/2026",
       "hist": [
         {
           "date": "23/08/2026",
@@ -2144,6 +2143,11 @@
         {
           "date": "04/10/2026",
           "cas": 1138,
+          "aut": null
+        },
+        {
+          "date": "15/11/2026",
+          "cas": 1226,
           "aut": null
         }
       ]
@@ -2491,6 +2495,19 @@
           "aut": null
         }
       ]
+    },
+    "cchf|Mauritania": {
+      "cas": 3,
+      "dec": 2,
+      "casRiseAt": "25/10/2026",
+      "decRiseAt": null,
+      "hist": [
+        {
+          "date": "25/10/2026",
+          "cas": 3,
+          "aut": null
+        }
+      ]
     }
   },
   "whoRisk": {
@@ -2527,15 +2544,15 @@
     },
     "mpox|Madagascar": {
       "basis": "Règle REB RUN",
-      "why": "aucune évolution depuis 172 j"
+      "why": "aucune évolution depuis 173 j"
     },
     "cholera|Comoros": {
       "basis": "Règle REB RUN",
-      "why": "aucune évolution depuis 283 j"
+      "why": "aucune évolution depuis 284 j"
     },
     "lassa|Nigeria": {
       "basis": "Règle REB RUN",
-      "why": "dernier mouvement il y a 58 j"
+      "why": "nouveaux décès il y a 17 j"
     },
     "dengue|La Réunion": {
       "basis": "Règle REB RUN",
@@ -2555,11 +2572,11 @@
     },
     "cchf|Spain": {
       "basis": "Règle REB RUN",
-      "why": "aucune évolution depuis 83 j"
+      "why": "aucune évolution depuis 84 j"
     },
     "cchf|Iran": {
       "basis": "Règle REB RUN",
-      "why": "aucune évolution depuis 83 j"
+      "why": "aucune évolution depuis 84 j"
     },
     "ebola_bdb|Kenya": {
       "basis": "Risque OMS",
@@ -2571,7 +2588,7 @@
     },
     "mers|Saudi Arabia": {
       "basis": "Règle REB RUN",
-      "why": "dernier mouvement il y a 43 j"
+      "why": "dernier mouvement il y a 44 j"
     },
     "ebola_bdb|United Kingdom": {
       "basis": "Règle REB RUN",
@@ -2579,15 +2596,19 @@
     },
     "cchf|Afghanistan": {
       "basis": "Règle REB RUN",
-      "why": "dernier mouvement il y a 59 j"
+      "why": "dernier mouvement il y a 60 j"
     },
     "cchf|Iraq": {
       "basis": "Règle REB RUN",
-      "why": "nouveaux cas il y a 28 j"
+      "why": "nouveaux cas il y a 29 j"
     },
     "plague|Madagascar": {
       "basis": "Niveau manuel",
       "why": "peste : niveau fixé par l’équipe REB (chiffres mis à jour automatiquement)"
+    },
+    "cchf|Mauritania": {
+      "basis": "Règle REB RUN",
+      "why": "dernier mouvement il y a 38 j"
     }
   }
 }
